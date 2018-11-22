@@ -21,7 +21,7 @@ StreamEx has many more static construction methods than Stream, including
 
 This is just a selection; there are many more. For example, one very handy static construction method is `produce`, which, as the javadoc puts it, "is particularly useful when producer changes the mutable object which should be left in known state after the full stream consumption." You can use this in Java 8 to get the effect of `Matcher.results()` (which returns `Stream<MatchResult>` but was only introduced in Java 9):
 ```java
-public static StreamEx<MatchResult> results(Matcher matcher) {
+public static Stream<MatchResult> results(Matcher matcher) {
     return StreamEx.produce(action -> {
 	if (matcher.find()) {
 	    action.accept(matcher.toMatchResult());
