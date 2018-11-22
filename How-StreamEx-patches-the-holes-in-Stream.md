@@ -4,7 +4,7 @@ It's not an exaggeration to say that the Streams API changed the way I program i
 
 ### Stream does not implement Iterable
 
-Because Stream does not implement Iterable, even though it has an `iterator` method, you cannot easily iterate over a Stream in a for-each loop or in any other context expecting an Iterable. This means that API designers who would like to give client code the option to use either streamy or iterative traversal of some result are forced to present the result as a collection (which could be wasteful if the collection is large and you only need to traverse a small portion of it) or to provide separate methods for each return type (or to pick one and hope the client can manage).
+Because Stream does not implement Iterable, even though it has an `iterator` method, you cannot easily iterate over a Stream in a for-each loop or in any other context expecting an Iterable. This means that API designers who would like to give client code the option of using either streamy or iterative traversal of some result are forced to present the result as a collection (which could be wasteful if the collection is large and you only need to traverse a small portion of it) or to provide separate methods for each return type (or to pick one and hope the client can manage).
 
 There's no way to get around this, but StreamEx can help you cope: StreamEx implements Iterable and can be constructed from Iterator, making it easy to go between stream and iterative styles. Whatever an API gives you as a result value, you can construct a StreamEx instance from it. If you're handed Iterable `it`, use `StreamEx.of(it.iterator())`. If you're handed a Collection, a Stream, or an array `x`, use `StreamEx.of(x)`.
 
