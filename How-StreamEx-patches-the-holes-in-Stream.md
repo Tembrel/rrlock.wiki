@@ -21,6 +21,8 @@ StreamEx has many more static construction methods than Stream, including
 - from the keys (or values) of a Map, and
 - lines from a Reader or a Path.
 
+(The standard library has a way to achieve that last one, so maybe I shouldn't that. And the second to last one isn't hard to achieve with the Streams API, just convenient to have.)
+
 This is just a selection; there are many more. For example, one very handy static construction method is `produce`, which, as the javadoc puts it, "is particularly useful when producer changes the mutable object which should be left in known state after the full stream consumption." You can use this in Java 8 to get the effect of `Matcher.results()` (which returns `Stream<MatchResult>` but was only introduced in Java 9):
 ```java
 public static Stream<MatchResult> results(Matcher matcher) {
