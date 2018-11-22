@@ -1,5 +1,3 @@
-# How StreamEx patches the holes in Stream
-
 It's not an exaggeration to say that the Streams API changed the way I program in Java and has improved my codebase significantly. The downside is a steep learning curve made steeper by the fact that there are some lacunae in the API that make common operations more difficult or verbose than they should be. Enter StreamEx, which fills those lacunae admirably.
 
 ## Holes in the Streams API
