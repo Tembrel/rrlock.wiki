@@ -8,9 +8,13 @@ It's not an exaggeration to say that the Streams API changed the way I program i
 
 Because Stream does not implement Iterable, even though it has an `iterator` method, you cannot easily iterate over a Stream in a for-each loop or in any other context expecting an Iterable. This means that API designers who would like to give client code the option to use either streamy or iterative traversal of some result are forced to present the result as a collection (which could be wasteful if the collection is large and you only need to traverse a small portion of it) or to provide separate methods for each return type (or to pick one and hope the client can manage).
 
-StreamEx implements Iterable and can be constructed from Iterator, making it easy to go between stream and iterative styles.
+There's no way to get around this, but StreamEx can help you cope: StreamEx implements Iterable and can be constructed from Iterator, making it easy to go between stream and iterative styles. Whatever an API gives you as a result value, you can construct a StreamEx instance from it. (If you're handed an Iterable, `it`, use `StreamEx(it.iterator())`.)
+
+Which brings up another point.
 
 ### More flexible construction
+
+A Stream can be constructed in essentially only three ways: From a collection (using `stream()`), from an array of elements (or a single element), or using a `Stream.Builder`. (There are also `generate` and `iterate` methods, but these are less commonly useful.)
 
 StreamEx has many more static construction methods than Stream, including
 - from an indexed range of an array,
@@ -39,27 +43,29 @@ While you can `concat` two streams or build a stream out of elements with `Strea
 ```java
 List<String> options = StreamEx.of(words).prepend("<Select a word below>").toList();
 ```
+This example also demonstrates a StreamEx shortcut, `toList`.
 
 ### Shortcuts
 
 StreamEx promotes some common expressions to fluent operations:
 
-- remove (opposite of filter)
-- joining (short for `collect(joining(...))`)
-- groupingBy, groupingTo (short for `collect(groupingBy(...))`
-- toList, toSet (short for `collect(toList())`, `collect(toSet())`)
+- `remove` (opposite of `filter`)
+- `joining` (short for `collect(joining(...))`)
+- `groupingBy`, `groupingTo` (short for `collect(groupingBy(...))`
+- `toList`, `toSet` (short for `collect(toList())`, `collect(toSet())`)
 
 It's not that you can't program without these shortcuts. It's that I used to waste valuable time writing something like this:
 ```java
-List<String> nonEmpty = stringList.stream()
-    .filter(s -> !s.isEmpty())
-    .collect(toList());
+String joined = stringList.stream()
+    .filter(s -> s != null && !s.isEmpty())
+    .collect(joining(", "));
 ```
 when I could have written:
 ```java
-List<String> nonEmpty = StreamEx.of(stringList)
+String joined = StreamEx.of(stringList)
+    .nonNull()
     .remove(String::isEmpty)
-    .toList();
+    .joining(", ");
 ```
 It might not seem like much, but when you do this a lot, the thorniness of the former can build up to near-unintelligibility. The latter reads more naturally.
 
