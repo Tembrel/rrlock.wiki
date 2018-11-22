@@ -1,6 +1,16 @@
+# How StreamEx patches the holes in Stream
+
 It's not an exaggeration to say that the Streams API changed the way I program in Java and has improved my codebase significantly. The downside is a steep learning curve made steeper by the fact that there are some lacunae in the API that make common operations more difficult or verbose than they should be. Enter StreamEx, which fills those lacunae admirably.
 
-Most importantly, StreamEx implements Iterable and can be constructed from Iterator, making it easy to go between stream and iterative styles.
+## Holes in the Streams API
+
+### Stream does not implement Iterable
+
+Because Stream does not implement Iterable, even though it has an `iterator` method, you cannot easily iterate over a Stream in a for-each loop or in any other context expecting an Iterable. This means that API designers who would like to give client code the option to use either streamy or iterative traversal of some result are forced to present the result as a collection (which could be wasteful if the collection is large and you only need to traverse a small portion of it) or to provide separate methods for each return type (or to pick one and hope the client can manage).
+
+StreamEx implements Iterable and can be constructed from Iterator, making it easy to go between stream and iterative styles.
+
+### More flexible construction
 
 StreamEx has many more static construction methods than Stream, including
 - from an indexed range of an array,
@@ -9,7 +19,7 @@ StreamEx has many more static construction methods than Stream, including
 - from the keys (or values) of a Map, and
 - lines from a Reader or a Path.
 
-One very handy static construction method is `produce`, which, as the javadoc puts it, "is particularly useful when producer changes the mutable object which should be left in known state after the full stream consumption." You can use this in Java 8 to get the effect of `Matcher.results()` (which returns `Stream<MatchResult>` but was only introduced in Java 9):
+This is just a selection; there are many more. For example, one very handy static construction method is `produce`, which, as the javadoc puts it, "is particularly useful when producer changes the mutable object which should be left in known state after the full stream consumption." You can use this in Java 8 to get the effect of `Matcher.results()` (which returns `Stream<MatchResult>` but was only introduced in Java 9):
 ```java
 public static StreamEx<MatchResult> results(Matcher matcher) {
     return StreamEx.produce(action -> {
@@ -21,15 +31,25 @@ public static StreamEx<MatchResult> results(Matcher matcher) {
     });
 }
 ```
+For another example, see the EntryStream section below.
 
-There are common terminal operations that are so common that StreamEx promotes them to methods:
+### Append and prepend
 
+While you can `concat` two streams or build a stream out of elements with `Stream.Builder`, the code required to build a stream out of a mix of elements and streams is non-uniform and hard to read (and write). StreamEx solves this with `append` and `prepend`, which take either streams or elements (or arrays/collections of elements) as arguments. Adding an element to the beginning of a list non-destructively becomes trivial:
+```java
+List<String> options = StreamEx.of(words).prepend("<Select a word below>").toList();
+```
+
+### Shortcuts
+
+StreamEx promotes some common expressions to fluent operations:
+
+- remove (opposite of filter)
 - joining (short for `collect(joining(...))`)
 - groupingBy, groupingTo (short for `collect(groupingBy(...))`
-- remove (opposite of filter)
 - toList, toSet (short for `collect(toList())`, `collect(toSet())`)
 
-It's not that you can't program without `remove`, say. It's that I used to waste valuable time writing something like this:
+It's not that you can't program without these shortcuts. It's that I used to waste valuable time writing something like this:
 ```java
 List<String> nonEmpty = stringList.stream()
     .filter(s -> !s.isEmpty())
@@ -43,13 +63,75 @@ List<String> nonEmpty = StreamEx.of(stringList)
 ```
 It might not seem like much, but when you do this a lot, the thorniness of the former can build up to near-unintelligibility. The latter reads more naturally.
 
+### EntryStream
+
 One of the biggest holes in Streams is that they don't play well with Map. StreamEx has a special case for streams of Map entries, called `EntryStream`. You can construct one from a Map, and it has a `toMap` method. You can filter/remove/map keys and values independently, and there are various of ways of going between StreamEx and EntryStream fluently.
+
+Here's an example of using `EntryStream` to construct a Guava graph:
+```java
+ImmutableValueGraph<Seat, Integer> seatGraph(List<Seat> seats) {
+    MutableValueGraph<Seat, Integer> graph = ValueGraphBuilder.undirected().build();
+    seats.stream().forEach(graph::addNode);
+    EntryStream.ofPairs(seats)
+        .filterKeyValue(this::hasEdge)
+        .forKeyValue((a, b) -> addEdge(graph, a, b));
+    return ImmutableValueGraph.copyOf(graph);
+}
+```
+Here is a more complicated example that takes a Guava ListMultimap from the ID of a (theatrical) event to the payment histories of orders that include tickets for that event, and produces an ImmutableSortedMap from ID to a summary payment history for that event, where the keys are sorted chronologically by the time of event. Note that we use StreamEx in the `mapToValue` operation even though we aren't using any StreamEx-specific methods, because we are passing the result to a context expecting Iterable.
+```java
+public ImmutableSortedMap<String, PaymentHistory> getEventSummaries(
+	    String accountName, ListMultimap<String, PaymentHistory> histories) {
+    return EntryStream.of(histories.asMap())
+	.mapToValue((eventId, eventHistories) -> new PaymentHistory(
+	    accountName,
+	    StreamEx.of(eventHistories) // PaymentHistory ctor takes Iterable
+		.map(history -> history.getEntrySum(eventId))
+		.sorted(BY_CREATION)
+	))
+	.collect(toImmutableSortedMap(
+	    chronologically(accountName, searchIndex.getEventEntries()),
+	    e -> e.getKey(),
+	    e -> e.getValue()
+	));
+}
+```
+
+### Zip
 
 Another hole: There's no easy way to zip two Streams together, but StreamEx provides both a way to zip using a binary function that combines each pair and to zip into an EntryStream.
 
+### User-defined fluent operations
+
+You can't extend Streams with user-defined fluent operations. If you want to wrap some common behavior into an operation you have to give up on fluency. This has the effect of discouraging users from factoring out common behavior in the first place, because the loss of fluency makes for code that is hard to read and maintain.
+
+StreamEx provides a reasonable workaround for this: the `chain` operation, which takes a function on streams and applies it fluently. For example, where you might have written `myFun(streamex)` you can write `streamex.chain(this::myFun)`. This short example isn't an improvement, but consider `myFun(streamex.map(...)).filter(...)` versus `streamex.map(...).chain(this::myFun).filter(...)` and then think about longer fluent expressions.
+
+## Completeness
+
 While my list of plugged holes here is not exhaustive, I will testify that the StreamEx API is frighteningly complete. That might be its biggest problem, in fact: You can't get your head around all of it, you just have to trust that what you need will be there. And it will be.
 
-There are more advanced things that I won't say address specific holes in the Streams API, but that would be next to impossible to do with raw Streams. I'll mention one: `headTail`. This one is not for the faint of heart, but it allows you to write what looks superficially like recursive calls to StreamEx-producing methods but doesn't actually use up the stack.
+## Advanced features
+
+There are more advanced things that I won't say address specific holes in the Streams API, but that would be next to impossible to do with raw Streams. 
+
+### `headTail`
+
+The `headTail` operation is not for the faint of heart, but it allows you to write what looks superficially like recursive calls to StreamEx-producing methods but doesn't actually use up the stack. It takes advantage of certain operations being *tail stream optimized*, allowing `headTail` to shorten the call stack when the return value is the result of a recursive call.
+
+### Quasi-intermediate operations
+
+Stream pipelines are limited to being either entirely parallel or entirely sequential. StreamEx introduces the notion of *quasi-intermediate operations*, which allow you switch the handling of a pipeline from parallel to sequential (or vice versa) midway through a pipeline. They also you to prevent an unordered collector from treating an ordered stream as unordered all the way through the pipeline.
+
+### Efficient primitive collectors
+
+Mutable reductions on primitive streams use boxed values, which is inefficient. StreamEx provides primitive collectors that avoid boxing as much as possible.
+
+### Short-circuiting collectors
+
+Standard collectors have no way to short-circuit when there is no need to process any more elements. StreamEx introduces short-circuiting collectors.
+
+## Evolution of Streams API
 
 Some of the facilities that StreamEx provided have made their way into Streams:
 
