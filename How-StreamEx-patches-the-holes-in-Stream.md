@@ -43,7 +43,9 @@ For another example, see the EntryStream section below.
 
 While you can `concat` two streams or build a stream out of elements with `Stream.Builder`, the code required to build a stream out of a mix of elements and streams is non-uniform and hard to read (and write). StreamEx solves this with `append` and `prepend`, which take either streams or elements (or arrays/collections of elements) as arguments. Adding an element to the beginning of a list non-destructively becomes trivial:
 ```java
-List<String> options = StreamEx.of(words).prepend("<Select a word below>").toList();
+List<String> options = StreamEx.of(words)
+    .prepend("<Select a word below>")
+    .toList();
 ```
 This example also demonstrates a StreamEx shortcut, `toList`.
 
