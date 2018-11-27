@@ -8,7 +8,7 @@ Because Stream does not implement Iterable, even though it has an `iterator` met
 
 __Aside:__ In particular, this means that API designers who would like to give client code the option of using either streamy or iterative traversal of some result are forced to present the result as a collection (which could be wasteful if the collection is large and you only need to traverse a small portion of it) or to provide separate methods for each return type (or to pick one and hope the client can manage).
 
-There's no way to get around this, but StreamEx can help you cope: StreamEx implements Iterable and can be constructed from Iterator, making it easy to go between stream and iterative styles. Whatever an API gives you as a result value, you can construct a StreamEx instance from it. If you're handed Iterable `it`, use `StreamEx.of(it.iterator())`. If you're handed a Collection, a Stream, or an array `x`, use `StreamEx.of(x)`.
+There's no way to get around this, but StreamEx can help you cope: StreamEx implements Iterable and can be constructed from Iterator, making it easy to go between stream and iterative styles. You can pass a StreamEx instance into a context expecting an Iterable or (unsurprisingly) into one expecting a Stream, and you can collect the elements of a StreamEx into whatever collection type a context requires. Whatever an API gives you as a result value, you can construct a StreamEx instance from it. If you're handed Iterable `it`, use `StreamEx.of(it.iterator())`. If you're handed a Collection, a Stream, or an array `x`, use `StreamEx.of(x)`.
 
 Which brings up another point.
 
