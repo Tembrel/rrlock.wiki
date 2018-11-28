@@ -117,9 +117,19 @@ You can't extend Streams with user-defined fluent operations. If you want to wra
 
 StreamEx provides a reasonable workaround for this: the `chain` operation, which takes a function on streams and applies it fluently. For example, where you might have written `myFun(streamex)` you can write `streamex.chain(this::myFun)`. This short example isn't an improvement, but consider `myFun(streamex.map(...)).filter(...)` versus `streamex.map(...).chain(this::myFun).filter(...)` and then think about longer fluent expressions.
 
-## Completeness
+## Documentation
 
 While my list of plugged holes here is not exhaustive, I will testify that the StreamEx API is frighteningly complete. That might be its biggest problem, in fact: You can't get your head around all of it, you just have to trust that what you need will be there. And it will be.
+
+One aspect that should be better documented is how the pattern of method naming can reduce the cognitive burden imposed by the StreamEx API. A few examples:
+- `...By` methods take a `Function` or `Predicate` that maps stream elements to some kind of classification value.
+  For example, `.removeBy(String::toLowerCase, "waldo")` filters out string elements that are `waldo` when lower-cased;
+  `.groupingBy(String::length)` produces a map from an integer to a list of string elements of that length;
+  `.sortedBy(String::length)` sorts stream elements by length.
+- `...To` methods take a `Supplier` argument that provides a container for results, where the version without
+  the `-To` uses a default container. For example, `.groupingTo(String::length, ArrayDeque::new)` is like the
+  `groupingBy` example above, except that the resulting map values are `ArrayDeque` instead of `List`.
+- WIP
 
 ## Advanced features
 
