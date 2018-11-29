@@ -130,7 +130,7 @@ But with StreamEx, as with Stream, you will initially have a hard time finding w
 - `...To` methods take a `Supplier` argument that provides a container for results, where the version without
   the `-To` uses a default container. For example, `.groupingTo(String::length, ArrayDeque::new)` is like the
   `groupingBy` example above, except that the resulting map values are `ArrayDeque` instead of `List`.
-  (There is no `groupingByTo`, however.)
+  (There is no `groupingByTo`, however; it's just `groupingTo`, since the latter is unambiguous.)
 - There are bewilderingly many mapping methods in both `StreamEx` and `EntryStream`, but they break
   into groups:
   * `map...` methods map one element to a new element, possibly of a different type.
