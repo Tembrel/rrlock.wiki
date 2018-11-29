@@ -121,15 +121,31 @@ StreamEx provides a reasonable workaround for this: the `chain` operation, which
 
 While my list of plugged holes here is not exhaustive, I will testify that the StreamEx API is frighteningly complete. That might be its biggest problem, in fact: You can't get your head around all of it, you just have to trust that what you need will be there. And it will be.
 
-One aspect that should be better documented is how the pattern of method naming can reduce the cognitive burden imposed by the StreamEx API. A few examples:
+But with StreamEx, as with Stream, you will initially have a hard time finding what you need. One aspect that should be better documented is how method name patterns can reduce the cognitive burden imposed by the StreamEx API. A few examples:
 - `...By` methods take a `Function` or `Predicate` that maps stream elements to some kind of classification value.
-  For example, `.removeBy(String::toLowerCase, "waldo")` filters out string elements that are `waldo` when lower-cased;
-  `.groupingBy(String::length)` produces a map from an integer to a list of string elements of that length;
-  `.sortedBy(String::length)` sorts stream elements by length.
+  For example:
+  * `.removeBy(String::toLowerCase, "waldo")` filters out string elements that are `waldo` when lower-cased;
+  * `.groupingBy(String::length)` produces a map from an integer to a list of string elements of that length;
+  * `.sortedBy(String::length)` sorts stream elements by length.
 - `...To` methods take a `Supplier` argument that provides a container for results, where the version without
   the `-To` uses a default container. For example, `.groupingTo(String::length, ArrayDeque::new)` is like the
   `groupingBy` example above, except that the resulting map values are `ArrayDeque` instead of `List`.
-- WIP
+  (There is no `groupingByTo`, however.)
+- There are bewilderingly many mapping methods in both `StreamEx` and `EntryStream`, but they break
+  into groups:
+  * `map...` methods map one element to a new element, possibly of a different type.
+  * `flatMap...` methods map one element to a stream of elements.
+  * `(map|flatMap)ToEntry` methods of `StreamEx` convert the pipeline into an `EntryStream` pipeline.
+  * `(map|flatMap)KeyValue` methods of `EntryStream` convert the pipeline into a `StreamEx` pipeline.
+  * `(map|flatMap)(Keys|Values)` methods of `EntryStream` map keys to new keys (or streams of keys) or
+    values to new values (or streams of values).
+  * `(map|flatMap)To(Key|Value)` methods of `EntryStream` map key-value pairs to new keys (or streams
+    of keys) or to new values (or streams of values). The difference with the preceding item is that
+    these methods take a `BiFunction` to handle key and value inputs and the preceding methods take `Function`
+    to handle key __or__ value inputs.
+  * `(map|flatMap)To(Int|Long|Double|Obj)` methods convert among `StreamEx` and the various primitive flavors
+    `(Int|Long|Double)StreamEx`.
+
 
 ## Advanced features
 
