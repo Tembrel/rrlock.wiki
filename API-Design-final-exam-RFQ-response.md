@@ -103,3 +103,14 @@ might be shared by different threads.
 
 This might have a different answer if the key set weren't always the same.
 
+### Account/user
+
+Fix this: Accounts have users, and user ids are unique for a given account, but not in general.
+```java
+    /** Takes account and user in {@code <account>/<user>} form and returns metadata for user. */
+    Optional<UserMetadata> userMetadata(String accountUser);
+
+    /** Return users of an account in {@code <account>/<user>} form. */
+    List<String> users(String account);
+```
+Suggested fix: Add a `UserKey` type that encapsulates account and user ids.
