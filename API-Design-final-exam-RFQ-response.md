@@ -21,58 +21,85 @@ Suggested solution: Replace `hour()` and  `minute()` with:
 
 Find what's wrong with this API and fix it.
 ```java
-/** Kinds of birds */
-public enum BirdType { ... }
-
-/** A bird feeder that can be filled with food and emptied by bird visits. */
+/** A bird feeder that can be visited by birds. */
 public interface BirdFeeder {
-    /** Capacity of this feeder in food units. */
-    int capacity();
-    /** Add an amount of food (in food units) to the feeder. */
-    void addFood(int amountAdded);
-    /** Record visit by bird of given type where given amount is eaten. */
-    void visit(BirdType bird, int amountEaten);
-    /** Listen for food added events. */
-    void onFoodAdded(FoodAddedEventListener listener);
+    /** Record visit by bird of given type. */
+    void birdVisited(Instant timestamp, BirdType birdType);
     /** Listen for bird visit events. */
     void onBirdVisit(BirdVisitEventListener listener);
 }
 
-/** The event of food being added to a bird feeder. */
-public class FoodAddedEvent {
-    // accessor methods for how much was added
-    // and what the final amount was
-}
-
 /** The event of a bird feeder being visited. */
 public class BirdVisitEvent {
-    // accessor methods for how much food was eaten
-    // and what kind of bird visited
-}
-
-/** Listener for food added events. */
-public interface FoodAddedEventListener {
-    void notify(FoodAddedEvent event);
+    /** The time of the visit. */
+    public Instant timestamp() { ... }
+    
+    /** The type of bird visiting. */
+    public BirdType birdType() { ... }
+    
+    // ...
 }
 
 /** Listener for bird visit events. */
 public interface BirdVisitEventListener {
     void notify(BirdVisitEvent event);
 }
+
+// Sample usage:
+    BirdFeeder feeder = ...;
+    feeder.onBirdVisit(e -> {
+        Instant timestamp = e.timestamp();
+        BirdType birdType = e.birdType();
+        // do something with timestamp and birdType
+    });
 ```
-Suggested solution: Remove the listener interfaces and use `Consumer`.   
+Suggested solution: Remove the listener and event types and use `BiConsumer`.   
 ```java
-    void onFoodAdded(Consumer<FoodAddedEvent> action);
-    void onBirdVisit(Consumer<BirdVisitEvent> action);
+    void onBirdVisit(BiConsumer<Instant, BirdType> action);
+```
+The sample usage above is now cleaner:
+```java
+    feeder.onBirdVisit((timestamp, birdType) -> {
+        // do something with timestamp and birdType
+    });
 ```
 
+#### Follow-up
+
+How would your answer change if you wanted to include the amount
+of food eaten with each visit?
+
+Suggested answer: If you want to carry more than two pieces of
+information, consider either of these:
+
+- Restore the event type, add `amountEaten` accessor, and use `Consumer<BirdVisitEvent>`.
+- Use a listener type with a method that takes as many arguments
+  as there are items, e.g.:
+  
+  ```java
+  public interface BirdVisitListener {
+      void notify(Instant timestamp, BirdType birdType, int amountEaten);
+  }
+  ````
+
 ### Overspecified
-Fix this:
+
+Make one simple change to this API to improve it.
 ```java
-public class Stats {
-    /** Drains this set of statistics into the given map. */
-    public void drainTo(ConcurrentHashMap<StatType, StatValue> into);
-    // ... other Stats methods ...
+public class Statistics {
+    /**
+     * Asynchronously puts a weakly-consistent snapshot of Statistics into
+     * the given shared map. (StatType is an enum, and there is a StatValue
+     * for each StatType.)
+     */
+    public void snapshot(ConcurrentHashMap<StatType, StatValue> into);
+    
+    // ... other methods ...
 }
 ```
-Answer is to change `ConcurrentHashMap` to `ConcurrentMap`.
+Suggested fix: Change `ConcurrentHashMap` to `ConcurrentMap`; no need to
+use a concrete type here. Using `Map` is not sufficient, because the map
+might be shared by different threads.
+
+This might have a different answer if the key set weren't always the same.
+
