@@ -41,7 +41,7 @@ public interface BirdFeeder {
 /** The event of food being added to a bird feeder. */
 public class FoodAddedEvent {
     // accessor methods for how much was added
-    // `and what the final amount was
+    // and what the final amount was
 }
 
 /** The event of a bird feeder being visited. */
