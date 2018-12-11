@@ -70,8 +70,8 @@ Suggested solution: Remove the listener interfaces and use `Consumer`.
 Fix this:
 ```java
 public class Stats {
-    /** Fills the given map
-    public void fillMap(ConcurrentHashMap<StatType, StatValue> into);
+    /** Drains this set of statistics into the given map. */
+    public void drainTo(ConcurrentHashMap<StatType, StatValue> into);
     // ... other Stats methods ...
 }
 ```
