@@ -65,3 +65,13 @@ Suggested solution: Remove the listener interfaces and use `Consumer`.
     void onFoodAdded(Consumer<FoodAddedEvent> action);
     void onBirdVisit(Consumer<BirdVisitEvent> action);
 ```
+
+### Overspecified
+Fix this:
+```java
+public class Stats {
+    /** Fills the given map
+    public void fillMap(ConcurrentHashMap<StatType, StatValue> into);
+}
+```
+Answer is to change `ConcurrentHashMap` to `ConcurrentMap`.
