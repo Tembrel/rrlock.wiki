@@ -11,3 +11,48 @@ public interface DailyEvent {
     // ... other DailyEvent methods ...
 }
 ```
+Suggested solution: Replace `hour()` and  `minute()` with:
+```java
+    /** The scheduled local time of the event. */
+    LocalTime localTime();
+```
+
+### Listener
+
+Find what's wrong with this API and fix it.
+```java
+/** The event of food being added to a bird feeder. */
+public class FoodAddedEvent {
+    // accessor methods for how much was added
+    // `and what the final amount was
+}
+
+/** The event of a bird feeder being visited. */
+public class BirdVisitEvent {
+    // accessor methods for how much food was eaten
+    // and what kind of bird visited
+}
+
+/** Listener for food added events. */
+public interface FoodAddedEventListener {
+    void notify(FoodAddedEvent event);
+}
+
+/** Listener for bird visit events. */
+public interface BirdVisitEventListener {
+    void notify(BirdVisitEvent event);
+}
+
+/** A bird feeder that can be filled with food and emptied by bird visits. */
+public interface BirdFeeder {
+    void addFood(int amountAdded);
+    void visit(BirdType bird, int amountEaten);
+    void onFoodAdded(FoodAddedEventListener listener);
+    void onBirdVisit(BirdVisitEventListener listener);
+}
+```
+Suggested solution: Remove the listener interfaces and use `Consumer`.   
+```java
+    void onFoodAdded(Consumer<FoodAddedEvent> action);
+    void onBirdVisit(Consumer<BirdVisitEvent> action);
+```
