@@ -72,6 +72,7 @@ Fix this:
 public class Stats {
     /** Fills the given map
     public void fillMap(ConcurrentHashMap<StatType, StatValue> into);
+    // ... other Stats methods ...
 }
 ```
 Answer is to change `ConcurrentHashMap` to `ConcurrentMap`.
